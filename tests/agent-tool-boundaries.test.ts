@@ -25,6 +25,7 @@ describe("root and worker capability boundaries", () => {
       "calendar.ts",
       "contacts.ts",
       "gmail.ts",
+      "job_applications.ts",
       "messaging.ts",
       "run_browser.ts",
       "schedules.ts",
@@ -61,6 +62,7 @@ describe("root and worker capability boundaries", () => {
 
   it("gives worker the browser and opaque-vault tools without messaging", () => {
     expect(toolFiles(workerTools)).toEqual([
+      "attach_resume.ts",
       "bash.ts",
       "capture_browser_image.ts",
       "computer_action.ts",

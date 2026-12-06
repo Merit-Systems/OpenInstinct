@@ -8,6 +8,8 @@ export async function proxy(request: NextRequest) {
     // The contact route verifies its signed URL; Linq downloads without cookies.
     pathname === "/contacts/openinstinct.vcf" ||
     pathname.startsWith("/api/auth/") ||
+    // The job-watch bot authenticates with the handoff token, not a session.
+    pathname.startsWith("/api/jobbot/") ||
     pathname === "/eve/v1/health" ||
     pathname.startsWith("/internal/scheduled-run/") ||
     pathname === "/eve/v1/dev/schedules/dynamic"

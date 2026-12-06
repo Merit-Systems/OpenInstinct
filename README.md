@@ -199,6 +199,41 @@ Gotchas:
 - User-requested email and calendar operations run without an extra Eve tool
   approval. Calendar events with attendees send Google invitations.
 
+## Job application handoff
+
+This fork accepts job postings from a separate job-watch bot and applies to
+them. Each handed-off posting starts a background task that opens the posting
+in a browser, fills the form from Personal Info and the facts the bot sent,
+attaches the saved résumé, and asks for approval in the linked conversation.
+It submits only after an explicit yes. When the task ends it records the
+outcome (submitted, failed, or declined), which the bot reads so it can tell
+the user to apply by hand when the application did not go through.
+
+1. Set `JOBBOT_APPLY_TOKEN` (at least 32 characters, for example
+   `openssl rand -base64 32`) in the project's environment variables and
+   redeploy. Without it every handoff route returns 503.
+2. In the conversation that should receive approvals, ask the assistant to
+   link your job bot to that conversation. One conversation per installation;
+   linking again moves it.
+3. Give the bot the deployment URL and the same token.
+
+| Route                     | Body                                                                                     |
+| ------------------------- | ---------------------------------------------------------------------------------------- |
+| `POST /api/jobbot/apply`  | JSON `key`, `company`, `title`, `url` (HTTPS), optional `location`, `reqId`, `applicant` |
+| `PUT /api/jobbot/resume`  | The résumé PDF (5 MB at most), with its file name in `x-filename`                        |
+| `POST /api/jobbot/status` | JSON `keys` (100 at most). Returns `applications`: `key`, `outcome`, `detail`, `at`      |
+
+Both take `Authorization: Bearer <token>`. `key` identifies the posting: a
+repeated `key` returns the application already started and starts nothing.
+`outcome` is `null` while an application is in progress, and a key that was
+never handed off is left out of `applications`. The outcome is written by the
+application's own background task through its `job-applications-report` tool,
+which can only report on the posting that task was started for.
+`applicant` is a flat map of form answers (40 at most). Posting and applicant
+text reach the agent as quoted data, and the procedure it follows is fixed in
+`app/api/jobbot/_lib/handoff.ts`. The résumé is stored in the private Blob
+store and copied into the browser only by the worker's `attach_resume` tool.
+
 ## Link wallet
 
 > [!NOTE]

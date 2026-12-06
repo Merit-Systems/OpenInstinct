@@ -20,11 +20,20 @@ import browserAgent from "@agent/subagents/browser-agent/agent";
 import calendar from "@agent/tools/calendar";
 import contacts from "@agent/tools/contacts";
 import gmail from "@agent/tools/gmail";
+import jobApplications from "@agent/tools/job_applications";
 import messaging from "@agent/tools/messaging";
 import schedules from "@agent/tools/schedules";
 import vault from "@agent/tools/vault";
 
-const groupedTools = [calendar, contacts, gmail, messaging, schedules, vault];
+const groupedTools = [
+  calendar,
+  contacts,
+  gmail,
+  jobApplications,
+  messaging,
+  schedules,
+  vault,
+];
 
 describe("authored mode capability matrix", () => {
   it("gives interactive turns the authored coordinator capabilities", async () => {
@@ -38,6 +47,8 @@ describe("authored mode capability matrix", () => {
       "gmail-search",
       "gmail-send",
       "gmail-update",
+      "job-applications-link",
+      "job-applications-unlink",
       "personal_info__update",
       "react_to_message",
       "request_vault_import",
@@ -63,6 +74,7 @@ describe("authored mode capability matrix", () => {
       "contacts-search",
       "gmail-read-thread",
       "gmail-search",
+      "job-applications-report",
     ]);
   });
 
